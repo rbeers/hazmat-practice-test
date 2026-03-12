@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HazMat Ops Practice Exam</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #334155;
+    --border: #475569;
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --green: #22c55e;
+    --green-bg: #14532d;
+    --red: #ef4444;
+    --red-bg: #7f1d1d;
+    --yellow: #eab308;
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    padding: 30px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+  }
+
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  header p {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-card .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-card .label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 12px 28px;
+    transition: background 0.15s, transform 0.1s;
+  }
+
+  button:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    width: 100%;
+  }
+
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-small {
+    padding: 8px 18px;
+    font-size: 0.85rem;
+    width: auto;
+  }
+
+  .btn-back {
+    background: transparent;
+    color: var(--text-dim);
+    padding: 8px 0;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+
+  .btn-back:hover { color: var(--text); }
+
+  .config-section { margin-bottom: 24px; }
+
+  .config-section label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+
+  .slider-row .slider-val {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 50px;
+    text-align: right;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar .fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .question-meta {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+
+  .choice-btn {
+    background: var(--surface2);
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: border-color 0.15s, background 0.15s;
+    width: 100%;
+  }
+
+  .choice-btn:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: rgba(59, 130, 246, 0.1);
+  }
+
+  .choice-btn.disabled { cursor: default; }
+
+  .choice-btn.correct {
+    border-color: var(--green);
+    background: var(--green-bg);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-bg);
+  }
+
+  .choice-letter {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    line-height: 28px;
+    text-align: center;
+    border-radius: 6px;
+    background: var(--border);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .correct .choice-letter { background: var(--green); color: #000; }
+  .wrong .choice-letter { background: var(--red); color: #fff; }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct-feedback {
+    background: var(--green-bg);
+    border: 1px solid var(--green);
+    color: #bbf7d0;
+  }
+
+  .feedback.wrong-feedback {
+    background: var(--red-bg);
+    border: 1px solid var(--red);
+    color: #fecaca;
+  }
+
+  .next-btn-wrap {
+    margin-top: 20px;
+    display: none;
+  }
+
+  .next-btn-wrap.show { display: block; }
+
+  .results-score {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .results-score .big-score {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .results-score .big-score.pass { color: var(--green); }
+  .results-score .big-score.fail { color: var(--red); }
+
+  .results-score .score-label {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .pass-badge, .fail-badge {
+    display: inline-block;
+    padding: 4px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+
+  .pass-badge { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+  .fail-badge { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+
+  .topic-breakdown { margin-top: 20px; }
+  .topic-breakdown h3 { margin-bottom: 12px; font-size: 1rem; }
+
+  .topic-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--surface2);
+    font-size: 0.88rem;
+  }
+
+  .topic-row .topic-name {
+    flex: 1;
+    color: var(--text-dim);
+  }
+
+  .topic-row .topic-score { font-weight: 600; }
+  .topic-row .topic-score.good { color: var(--green); }
+  .topic-row .topic-score.bad { color: var(--red); }
+
+  .missed-list { margin-top: 20px; }
+  .missed-list h3 { margin-bottom: 12px; font-size: 1rem; }
+
+  .missed-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  .missed-item .mi-topic {
+    font-size: 0.75rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+
+  .missed-item .mi-question {
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .missed-item .mi-your {
+    color: var(--red);
+    font-size: 0.88rem;
+  }
+
+  .missed-item .mi-correct {
+    color: var(--green);
+    font-size: 0.88rem;
+  }
+
+  .missed-item .mi-explanation {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 6px;
+  }
+
+  .history-list { margin-top: 8px; }
+
+  .history-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .history-item:hover { border-color: var(--accent); }
+
+  .hi-left .hi-date {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+  }
+
+  .hi-left .hi-summary {
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .hi-right {
+    text-align: right;
+  }
+
+  .hi-right .hi-pct {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .hi-right .hi-pct.pass { color: var(--green); }
+  .hi-right .hi-pct.fail { color: var(--red); }
+
+  .hi-right .hi-badge {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-dim);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-group button { flex: 1; }
+
+  .topic-filter-section { margin-bottom: 24px; }
+  .topic-filter-section label { display: block; font-weight: 600; margin-bottom: 10px; }
+
+  .topic-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topic-chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    transition: all 0.15s;
+  }
+
+  .topic-chip.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .topic-chip:hover:not(.selected) {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .avail-count {
+    text-align: right;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .container { padding: 12px; }
+    header h1 { font-size: 1.3rem; }
+    .question-text { font-size: 1.05rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1><span>HazMat Ops</span> Practice Exam</h1>
+    <p>Virginia VDFP / NFPA 472 Operations Level</p>
+  </header>
+
+  <!-- HOME -->
+  <div id="home-screen" class="screen active">
+    <div class="stats-row" id="home-stats"></div>
+    <div class="card">
+      <button class="btn-primary" onclick="showScreen('config')">Start Practice Test</button>
+    </div>
+    <div class="card" style="margin-top: 8px;">
+      <button class="btn-secondary" onclick="showScreen('history')">View Test History</button>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div id="config-screen" class="screen">
+    <button class="btn-back" onclick="showScreen('home')">&larr; Back</button>
+    <div class="card">
+      <div class="config-section">
+        <label>Number of Questions</label>
+        <div class="slider-row">
+          <input type="range" id="q-count" min="5" max="120" value="20" step="5" oninput="updateSlider()">
+          <span class="slider-val" id="q-count-val">20</span>
+        </div>
+      </div>
+      <div class="topic-filter-section">
+        <label>Topics <span style="font-weight:400; color:var(--text-dim); font-size:0.85rem;">(click to toggle)</span></label>
+        <div class="topic-chips" id="topic-chips"></div>
+        <div class="avail-count" id="avail-count"></div>
+      </div>
+      <button class="btn-primary" id="start-btn" onclick="startQuiz()">Start</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="screen">
+    <div class="progress-bar"><div class="fill" id="progress-fill"></div></div>
+    <div class="question-meta">
+      <span id="q-counter">Question 1 of 20</span>
+      <span id="q-topic-label"></span>
+    </div>
+    <div class="card">
+      <div class="question-text" id="q-text"></div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="next-btn-wrap" id="next-wrap">
+        <button class="btn-primary" id="next-btn" onclick="nextQuestion()">Next Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-screen" class="screen">
+    <div class="card">
+      <div class="results-score" id="results-score"></div>
+      <div class="topic-breakdown" id="topic-breakdown"></div>
+    </div>
+    <div class="missed-list" id="missed-list"></div>
+    <div class="btn-group">
+      <button class="btn-secondary" onclick="showScreen('home')">Home</button>
+      <button class="btn-primary" onclick="showScreen('config')">New Test</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="history-screen" class="screen">
+    <button class="btn-back" onclick="showScreen('home')">&larr; Back</button>
+    <h2 style="margin-bottom: 16px;">Test History</h2>
+    <div id="history-list" class="history-list"></div>
+  </div>
+
+  <!-- HISTORY DETAIL -->
+  <div id="detail-screen" class="screen">
+    <button class="btn-back" onclick="showScreen('history')">&larr; Back to History</button>
+    <div class="card" id="detail-header"></div>
+    <div class="topic-breakdown" id="detail-topics"></div>
+    <div class="missed-list" id="detail-missed"></div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script>
+const PASS_THRESHOLD = 0.70;
+const STORAGE_KEY = 'hazmat_history';
+
+let quizQuestions = [];
+let currentIndex = 0;
+let answers = [];
+let answered = false;
+let selectedTopics = new Set();
+
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveHistory(h) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(h));
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getAllTopics() {
+  const s = new Set();
+  QUESTIONS.forEach(q => s.add(q.topic));
+  return [...s].sort();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id + '-screen').classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'home') renderHome();
+  if (id === 'config') renderConfig();
+  if (id === 'history') renderHistory();
+}
+
+function renderHome() {
+  const history = getHistory();
+  const el = document.getElementById('home-stats');
+  if (history.length === 0) {
+    el.innerHTML = `
+      <div class="stat-card"><div class="value">0</div><div class="label">Tests Taken</div></div>
+      <div class="stat-card"><div class="value">--</div><div class="label">Avg Score</div></div>
+      <div class="stat-card"><div class="value">--</div><div class="label">Best Score</div></div>`;
+    return;
+  }
+  const avg = history.reduce((s, r) => s + r.pct, 0) / history.length;
+  const best = Math.max(...history.map(r => r.pct));
+  el.innerHTML = `
+    <div class="stat-card"><div class="value">${history.length}</div><div class="label">Tests Taken</div></div>
+    <div class="stat-card"><div class="value">${Math.round(avg)}%</div><div class="label">Avg Score</div></div>
+    <div class="stat-card"><div class="value">${Math.round(best)}%</div><div class="label">Best Score</div></div>`;
+}
+
+function renderConfig() {
+  const topics = getAllTopics();
+  if (selectedTopics.size === 0) topics.forEach(t => selectedTopics.add(t));
+  const chips = document.getElementById('topic-chips');
+  chips.innerHTML = topics.map(t =>
+    `<span class="topic-chip ${selectedTopics.has(t) ? 'selected' : ''}" onclick="toggleTopic('${t.replace(/'/g, "\\'")}')">${t}</span>`
+  ).join('');
+  updateAvailCount();
+  updateSlider();
+}
+
+function toggleTopic(t) {
+  if (selectedTopics.has(t)) {
+    if (selectedTopics.size > 1) selectedTopics.delete(t);
+  } else {
+    selectedTopics.add(t);
+  }
+  renderConfig();
+}
+
+function updateSlider() {
+  const v = document.getElementById('q-count').value;
+  document.getElementById('q-count-val').textContent = v;
+  updateAvailCount();
+}
+
+function updateAvailCount() {
+  const pool = QUESTIONS.filter(q => selectedTopics.has(q.topic));
+  const count = parseInt(document.getElementById('q-count').value);
+  const el = document.getElementById('avail-count');
+  el.textContent = `${pool.length} questions available from selected topics`;
+  const btn = document.getElementById('start-btn');
+  if (count > pool.length) {
+    el.style.color = 'var(--yellow)';
+    el.textContent += ` (max ${pool.length})`;
+  } else {
+    el.style.color = 'var(--text-dim)';
+  }
+}
+
+function startQuiz() {
+  const count = Math.min(
+    parseInt(document.getElementById('q-count').value),
+    QUESTIONS.filter(q => selectedTopics.has(q.topic)).length
+  );
+  if (count < 1) return;
+
+  const pool = shuffle(QUESTIONS.filter(q => selectedTopics.has(q.topic)));
+  quizQuestions = pool.slice(0, count).map(q => {
+    const indices = [0, 1, 2, 3];
+    const shuffled = shuffle(indices);
+    return {
+      ...q,
+      shuffledChoices: shuffled.map(i => q.choices[i]),
+      shuffledCorrect: shuffled.indexOf(q.correctIndex)
+    };
+  });
+
+  currentIndex = 0;
+  answers = [];
+  answered = false;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quizQuestions[currentIndex];
+  const total = quizQuestions.length;
+
+  document.getElementById('progress-fill').style.width = ((currentIndex / total) * 100) + '%';
+  document.getElementById('q-counter').textContent = `Question ${currentIndex + 1} of ${total}`;
+  document.getElementById('q-topic-label').textContent = q.topic;
+  document.getElementById('q-text').textContent = q.question;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = q.shuffledChoices.map((c, i) =>
+    `<button class="choice-btn" onclick="selectAnswer(${i})">
+      <span class="choice-letter">${letters[i]}</span>${c}
+    </button>`
+  ).join('');
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-wrap').classList.remove('show');
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = quizQuestions[currentIndex];
+  const correct = q.shuffledCorrect;
+  const isCorrect = idx === correct;
+
+  answers.push({ questionId: q.id, selected: idx, correct: correct, isCorrect, topic: q.topic });
+
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === correct) btn.classList.add('correct');
+    if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  if (isCorrect) {
+    fb.className = 'feedback correct-feedback show';
+    fb.textContent = 'Correct! ' + q.explanation;
+  } else {
+    fb.className = 'feedback wrong-feedback show';
+    fb.textContent = 'Incorrect. ' + q.explanation;
+  }
+
+  const wrap = document.getElementById('next-wrap');
+  wrap.classList.add('show');
+  const btn = document.getElementById('next-btn');
+  btn.textContent = currentIndex === quizQuestions.length - 1 ? 'See Results' : 'Next Question';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= quizQuestions.length) {
+    finishQuiz();
+    return;
+  }
+  renderQuestion();
+  window.scrollTo(0, 0);
+}
+
+function finishQuiz() {
+  const correct = answers.filter(a => a.isCorrect).length;
+  const total = answers.length;
+  const pct = (correct / total) * 100;
+  const pass = pct >= PASS_THRESHOLD * 100;
+
+  const topicStats = {};
+  answers.forEach(a => {
+    if (!topicStats[a.topic]) topicStats[a.topic] = { correct: 0, total: 0 };
+    topicStats[a.topic].total++;
+    if (a.isCorrect) topicStats[a.topic].correct++;
+  });
+
+  const missed = answers.filter(a => !a.isCorrect).map(a => {
+    const q = QUESTIONS.find(qq => qq.id === a.questionId);
+    const qq = quizQuestions.find(qq => qq.id === a.questionId);
+    return {
+      topic: q.topic,
+      question: q.question,
+      yourAnswer: qq.shuffledChoices[a.selected],
+      correctAnswer: q.choices[q.correctIndex],
+      explanation: q.explanation
+    };
+  });
+
+  const record = {
+    id: Date.now(),
+    date: new Date().toISOString(),
+    correct,
+    total,
+    pct: Math.round(pct * 10) / 10,
+    pass,
+    topicStats,
+    missed
+  };
+
+  const history = getHistory();
+  history.unshift(record);
+  saveHistory(history);
+
+  renderResults(record);
+  showScreen('results');
+}
+
+function renderResults(r) {
+  const scoreEl = document.getElementById('results-score');
+  scoreEl.innerHTML = `
+    <div class="big-score ${r.pass ? 'pass' : 'fail'}">${Math.round(r.pct)}%</div>
+    <div class="score-label">${r.correct} of ${r.total} correct</div>
+    <div class="${r.pass ? 'pass-badge' : 'fail-badge'}">${r.pass ? 'PASS' : 'FAIL'} (70% required)</div>`;
+
+  const tbEl = document.getElementById('topic-breakdown');
+  tbEl.innerHTML = '<h3>Score by Topic</h3>' +
+    Object.entries(r.topicStats).sort((a, b) => a[0].localeCompare(b[0])).map(([topic, s]) => {
+      const p = Math.round((s.correct / s.total) * 100);
+      return `<div class="topic-row">
+        <span class="topic-name">${topic}</span>
+        <span class="topic-score ${p >= 70 ? 'good' : 'bad'}">${s.correct}/${s.total} (${p}%)</span>
+      </div>`;
+    }).join('');
+
+  const missedEl = document.getElementById('missed-list');
+  if (r.missed.length === 0) {
+    missedEl.innerHTML = '<div class="card" style="text-align:center; color:var(--green);">Perfect score! No missed questions.</div>';
+  } else {
+    missedEl.innerHTML = `<h3>Missed Questions (${r.missed.length})</h3>` +
+      r.missed.map(m => `
+        <div class="missed-item">
+          <div class="mi-topic">${m.topic}</div>
+          <div class="mi-question">${m.question}</div>
+          <div class="mi-your">Your answer: ${m.yourAnswer}</div>
+          <div class="mi-correct">Correct: ${m.correctAnswer}</div>
+          <div class="mi-explanation">${m.explanation}</div>
+        </div>`).join('');
+  }
+}
+
+function renderHistory() {
+  const history = getHistory();
+  const el = document.getElementById('history-list');
+  if (history.length === 0) {
+    el.innerHTML = '<div class="empty-state">No tests taken yet. Start a practice test!</div>';
+    return;
+  }
+  el.innerHTML = history.map((r, i) => {
+    const d = new Date(r.date);
+    const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+      + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return `<div class="history-item" onclick="showDetail(${i})">
+      <div class="hi-left">
+        <div class="hi-date">${dateStr}</div>
+        <div class="hi-summary">${r.correct}/${r.total} questions</div>
+      </div>
+      <div class="hi-right">
+        <div class="hi-pct ${r.pass ? 'pass' : 'fail'}">${Math.round(r.pct)}%</div>
+        <div class="hi-badge" style="color:${r.pass ? 'var(--green)' : 'var(--red)'}">${r.pass ? 'PASS' : 'FAIL'}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showDetail(idx) {
+  const r = getHistory()[idx];
+  if (!r) return;
+
+  const d = new Date(r.date);
+  const dateStr = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+    + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  document.getElementById('detail-header').innerHTML = `
+    <div class="results-score">
+      <div class="big-score ${r.pass ? 'pass' : 'fail'}">${Math.round(r.pct)}%</div>
+      <div class="score-label">${r.correct} of ${r.total} correct</div>
+      <div class="${r.pass ? 'pass-badge' : 'fail-badge'}">${r.pass ? 'PASS' : 'FAIL'}</div>
+      <div style="color:var(--text-dim); font-size:0.85rem; margin-top:12px;">${dateStr}</div>
+    </div>`;
+
+  const tbEl = document.getElementById('detail-topics');
+  if (r.topicStats) {
+    tbEl.innerHTML = '<h3>Score by Topic</h3>' +
+      Object.entries(r.topicStats).sort((a, b) => a[0].localeCompare(b[0])).map(([topic, s]) => {
+        const p = Math.round((s.correct / s.total) * 100);
+        return `<div class="topic-row">
+          <span class="topic-name">${topic}</span>
+          <span class="topic-score ${p >= 70 ? 'good' : 'bad'}">${s.correct}/${s.total} (${p}%)</span>
+        </div>`;
+      }).join('');
+  } else {
+    tbEl.innerHTML = '';
+  }
+
+  const missedEl = document.getElementById('detail-missed');
+  if (!r.missed || r.missed.length === 0) {
+    missedEl.innerHTML = '<div class="card" style="text-align:center; color:var(--green); margin-top:16px;">Perfect score!</div>';
+  } else {
+    missedEl.innerHTML = `<h3 style="margin-top:20px;">Missed Questions (${r.missed.length})</h3>` +
+      r.missed.map(m => `
+        <div class="missed-item">
+          <div class="mi-topic">${m.topic}</div>
+          <div class="mi-question">${m.question}</div>
+          <div class="mi-your">Your answer: ${m.yourAnswer}</div>
+          <div class="mi-correct">Correct: ${m.correctAnswer}</div>
+          <div class="mi-explanation">${m.explanation}</div>
+        </div>`).join('');
+  }
+
+  showScreen('detail');
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('quiz-screen').classList.contains('active')) {
+    if (!answered && e.key >= '1' && e.key <= '4') {
+      selectAnswer(parseInt(e.key) - 1);
+    } else if (answered && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      nextQuestion();
+    }
+  }
+});
+
+renderHome();
+</script>
+</body>
+</html>
